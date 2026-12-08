@@ -15,3 +15,16 @@ struct Ray
     glm::vec3 At(float t) const { return *this * t; }
     glm::vec3 operator* (float t) const { return origin + direction * t; }
 };
+
+struct HitRecord
+{
+    // TODO: Declare the intersection point.
+    glm::vec3 point;
+    // TODO: Declare the surface normal.
+    glm::vec3 normal;
+    // TODO: Declare the ray parameter.
+    float t;
+    // TODO: Declare the object color.
+    glm::vec3 color;
+
+};
