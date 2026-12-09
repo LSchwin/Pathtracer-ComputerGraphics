@@ -11,6 +11,8 @@ public:
 		CalculateViewport();
 	}
 
+	//void SetView(const glm::vec3& eye, const glm::vec3& target, const glm::vec3& up = { 0.0f, 1.0f, 0.0f });
+
 	Ray GetRay(const glm::vec2& uv) const;
 
 private:
@@ -27,4 +29,7 @@ private:
 	glm::vec3 m_lowerLeft{ 0 };
 	glm::vec3 m_horizontal{ 0 };
 	glm::vec3 m_vertical{ 0 };
+
+
+	float m_fov{ 1.0f };
 };

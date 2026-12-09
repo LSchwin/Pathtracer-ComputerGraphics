@@ -28,11 +28,9 @@ glm::vec3 Scene::Trace(const Ray& ray)
 
 glm::vec3 Scene::GetSkyColor(const Ray& ray) const
 {
-    glm::vec3 direction = glm::normalize(ray.direction);
-    float t = (direction.y + 1.0f) * 0.5f;
-    glm::vec3 white{ 1.0f, 1.0f, 1.0f };
-    glm::vec3 blue{ 0.5f, 0.7f, 1.0f };
-    return glm::mix(white, blue, t);
+    // get color from ray
+    glm::vec3 color = glm::mix(m_skyBottom, m_skyTop, ray.direction);
+    return color;
 }
 
 void Scene::Render(Framebuffer& framebuffer, Camera& camera)
