@@ -1,14 +1,19 @@
 #include "Scene.h"
 #include "Framebuffer.h"
 #include "Camera.h"
+#include "Random.h"
+
+#include <iostream>
 
 void Scene::AddObject(std::unique_ptr<Object> object)
 {
     m_objects.push_back(std::move(object));
 }
 
-glm::vec3 Scene::Trace(const Ray& ray)
+glm::vec3 Scene::Trace(const Ray& ray, size_t depth)
 {
+    if (depth == 0) return { 0.0f, 0.0f, 0.0f };
+
     // find the closest object intersected by this ray
     HitRecord record;
     bool hit = false;
@@ -33,26 +38,36 @@ glm::vec3 Scene::GetSkyColor(const Ray& ray) const
     return color;
 }
 
-void Scene::Render(Framebuffer& framebuffer, Camera& camera)
+void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples = 2, size_t depth = 1) //numSamples //depth 
 {
     for (int y = 0; y < framebuffer.GetHeight(); y++)
     {
         for (int x = 0; x < framebuffer.GetWidth(); x++)
         {
-            // convert pixels to normalized uv coordinates
-            float u = (x + 0.5f) / framebuffer.GetWidth();
-            float v = 1 - ((y + 0.5f) / framebuffer.GetHeight());
-            glm::vec2 uv{ u, v };
+            glm::vec3 color{ 0.0f, 0.0f, 0.0f };
+            for (size_t i = 0; i < numSamples; i++)
+            {
+                glm::vec2 offset{ Random::GetFloat(), Random::GetFloat() }; //replace with rando
 
-            // generate ray from camera through viewport
-            Ray ray = camera.GetRay(uv);
+                // convert pixels to normalized uv coordinates
+                float u = (x + 0.5f) / framebuffer.GetWidth();
+                float v = 1 - ((y + 0.5f) / framebuffer.GetHeight());
+                glm::vec2 uv{ u, v };
 
-            // trace ray
-            glm::vec3 color = Trace(ray);
+                // generate ray from camera through viewport
+                Ray ray = camera.GetRay(uv);
+
+                // trace ray
+                color += Trace(ray, depth);
+            }
+
+            glm::vec3 pixelColor = glm::vec3(color.x / numSamples, color.y / numSamples, color.z / numSamples);
 
             // set the framebuffer pixel
-            framebuffer.SetPixel(x, y, color);
+            framebuffer.SetPixel(x, y, pixelColor);
         }
+
+        std::cout << "y: " << y << std::endl;
     }
 
 }

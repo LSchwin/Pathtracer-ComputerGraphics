@@ -28,14 +28,34 @@ int main(int argc, char* argv[])
 
     scene.AddObject(std::make_unique<Plane>(glm::vec3{ 0, -1, 0, }, glm::vec3{ 0, 1, 0 }, glm::vec3{ 0, 1, 1 }));
 
+    scene.Render(framebuffer, camera, 32, 1);
+
     bool quit = false;
     while (!quit)
     {
-        // poll events: quit on window close or Escape
+        SDL_Event event;
 
-        framebuffer.Clear();
-        scene.Render(framebuffer, camera);
+        while (SDL_PollEvent(&event))
+        {
+            if (event.type == SDL_EVENT_QUIT)
+                quit = true;
+
+            if (event.type == SDL_EVENT_KEY_DOWN &&
+                event.key.scancode == SDL_SCANCODE_ESCAPE)
+                quit = true;
+        }
+
+        if (quit)
+            break;
+
+        // clear the framebuffer to black. scene is already rendereed, don't clear
+        //framebuffer.Clear();
+
+
+        // upload the pixel data to the SDL texture.
         framebuffer.Update();
+
+        // display the framebuffer texture.
         renderer.Present(framebuffer.GetTexture());
     }
 
