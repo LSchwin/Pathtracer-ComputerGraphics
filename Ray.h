@@ -1,6 +1,8 @@
 #pragma once
 #include <glm/glm.hpp>
 
+class Material;
+
 struct Ray
 {
     glm::vec3 origin;
@@ -25,6 +27,6 @@ struct HitRecord
     // TODO: Declare the ray parameter.
     float t;
     // TODO: Declare the object color.
-    glm::vec3 color;
+    Material* material;
 
 };

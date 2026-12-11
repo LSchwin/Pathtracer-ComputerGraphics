@@ -12,9 +12,9 @@ void Scene::AddObject(std::unique_ptr<Object> object)
 
 glm::vec3 Scene::Trace(const Ray& ray, size_t depth)
 {
-    if (depth == 0) return { 0.0f, 0.0f, 0.0f };
+    // out of bounces: no more light
+    if (depth <= 0) return glm::vec3{ 0 };
 
-    // find the closest object intersected by this ray
     HitRecord record;
     bool hit = false;
     float closest = std::numeric_limits<float>::infinity();
@@ -27,8 +27,19 @@ glm::vec3 Scene::Trace(const Ray& ray, size_t depth)
         }
     }
 
-    // get color from ray
-    return (hit) ? record.color : GetSkyColor(ray);
+    // missed everything: the sky lights the ray
+    if (!hit) return GetSkyColor(ray);
+
+    glm::vec3 attenuation;
+    Ray scattered;
+    if (record.material->Scatter(ray, record, attenuation, scattered))
+    {
+        // keep the part of the bounced light this surface reflects
+        return attenuation * Trace(scattered, depth - 1);
+    }
+
+    // absorbed (or a light): no bounce
+    return record.material->GetEmission();
 }
 
 glm::vec3 Scene::GetSkyColor(const Ray& ray) const
@@ -38,7 +49,7 @@ glm::vec3 Scene::GetSkyColor(const Ray& ray) const
     return color;
 }
 
-void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples = 2, size_t depth = 1) //numSamples //depth 
+void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples, size_t depth = 1) //numSamples //depth 
 {
     for (int y = 0; y < framebuffer.GetHeight(); y++)
     {
